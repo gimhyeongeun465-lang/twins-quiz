@@ -611,65 +611,7 @@ const PLAYERS = {
   son: "민재"
 };
 
-const BOOKS = [
-  {
-    id: "jeonwoochi",
-    title: "전우치전",
-    series: "온고지신 우리고전문학 16",
-    author: "봉현주 엮음 · 한선금 그림 · 한국톨스토이",
-    cover: "jeonwoochi.jpg",
-    questions: [
-      {
-        type: "ox",
-        label: "O / X 문제",
-        q: "전우치는 여우(구미호)의 입속에 있던 구슬을 먹고 도술을 익혔다.",
-        answer: true,
-        explain: "맞아. 여우 구슬을 삼키고 도술 책을 얻으면서 신기한 도술을 부릴 수 있게 되었어."
-      },
-      {
-        type: "choice",
-        label: "객관식",
-        q: "전우치가 굶주린 백성들을 돕기 위해 선관으로 변신해 임금님께 바치라고 한 것은 무엇일까?",
-        options: ["은그릇", "황금 들보", "비단 옷", "백마"],
-        answer: 1,
-        explain: "전우치는 하늘나라 선관인 척 임금님께 ‘황금 들보’를 만들어 바치라고 했어."
-      },
-      {
-        type: "ox",
-        label: "O / X 문제",
-        q: "전우치는 황금 들보를 팔아 번 돈을 혼자 몰래 쓰고 숨어 살았다.",
-        answer: false,
-        explain: "아니야. 그 돈으로 곡식을 사서 가난하고 굶주린 백성들에게 나누어 주었어."
-      },
-      {
-        type: "choice",
-        label: "객관식",
-        q: "도술만 믿고 자만하던 전우치를 이기고 참된 스승이 되어 준 사람은 누구일까?",
-        options: ["화담 서경덕", "홍길동", "이순신", "정약용"],
-        answer: 0,
-        explain: "화담 서경덕(서화담)과의 도술 겨루기에서 진 뒤 잘못을 깨닫고 함께 산으로 들어가 도를 닦았어."
-      },
-      {
-        type: "short",
-        label: "단답형",
-        q: "도를 닦아 사람을 변신시키거나 그림 속으로 들어가는 등 전우치가 부리는 신기한 술법을 두 글자로 무엇이라고 할까?",
-        hint: "힌트: 두 글자 (ㄷㅅ)",
-        answers: ["도술"],
-        displayAnswer: "도술",
-        explain: "여러 가지 조화를 부리는 신기한 술법을 ‘도술’이라고 해."
-      },
-      {
-        type: "short",
-        label: "단답형",
-        q: "전우치가 황금 들보를 판 돈으로 곡식을 사서 나누어 준 사람들은 누구일까?",
-        hint: "힌트: 두 글자 (ㅂㅅ)",
-        answers: ["백성", "백성들", "가난한백성", "굶주린백성", "가난한백성들"],
-        displayAnswer: "백성",
-        explain: "전우치는 가난하고 굶주린 백성들을 돕기 위해 자신의 재주를 썼어."
-      }
-    ]
-  }
-];
+const BOOKS = [];
 
 let currentPlayer = sessionStorage.getItem("rq_player") || "daughter";
 let currentBook = null;
@@ -752,11 +694,8 @@ function renderShelf() {
 
   root.innerHTML = `
     <div class="shelf-grid">
-      ${booksHtml}
-      <div class="card next-slot">
-        <strong>다음 책 자리</strong>
-        <span>책 표지 사진을 보내면 여기에 바로 추가할 수 있어요.</span>
-      </div>
+      ${booksHtml || `<div class="card next-slot book-hero"><strong>아직 올라온 책이 없어요</strong><span>엄마가 책 표지 사진을 보내 주면 여기에 새 퀴즈가 추가돼요.</span></div>`}
+      ${booksHtml ? `<div class="card next-slot"><strong>다음 책 자리</strong><span>책 표지 사진을 보내면 여기에 바로 추가할 수 있어요.</span></div>` : ""}
     </div>
   `;
 
