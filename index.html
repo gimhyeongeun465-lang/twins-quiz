@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>쌍둥이 독후 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /*
+    Look brainstorm (own-look.md):
+    1. 나무 책장 위의 도서카드·도장판 (따뜻한 연두빛 표지색·먹색·주황 낙관)
+    2. 학교 칠판과 분필 문제지 (짙은 초록·흰 분필)
+    3. 형광펜으로 표시한 독서 노트 (노란 바탕·파란 볼펜)
+    → 선택: 1번 (전우치전 표지의 싱그러운 연두·한지 크림·주황 낙관·먹색의 고전문학 독서 카드).
+      책 한 권이 곧 한 장의 도서카드이자 퀴즈판이 되고, 문제를 다 풀면 주황색 도장이 쾅 찍힌다.
+  */
+  :root {
+    --bg: #eef4df;
+    --bg-deep: #dfeac9;
+    --surface: #fbf9f1;
+    --surface-2: #f3efdf;
+    --ink: #242921;
+    --ink-soft: #596152;
+    --accent: #2f7d4d;
+    --accent-strong: #23613b;
+    --stamp: #d45a2d;
+    --stamp-bg: #fcebe4;
+    --ok: #267647;
+    --ok-bg: #e3f4e8;
+    --bad: #b83b32;
+    --bad-bg: #fbe8e6;
+    --line: rgba(36, 41, 33, 0.14);
+    --shadow: 0 10px 28px rgba(36, 41, 33, 0.08);
+    --radius: 22px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #182017;
+      --bg-deep: #121811;
+      --surface: #232b21;
+      --surface-2: #2b3528;
+      --ink: #f3f1e7;
+      --ink-soft: #b6bea9;
+      --accent: #63b57f;
+      --accent-strong: #4e9d69;
+      --stamp: #f0845b;
+      --stamp-bg: #3b241c;
+      --ok: #6cc98d;
+      --ok-bg: #1d3525;
+      --bad: #ef7e76;
+      --bad-bg: #3b211f;
+      --line: rgba(243, 241, 231, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    min-height: 100%;
+  }
+
+  body {
+    padding: 18px 16px calc(32px + env(safe-area-inset-bottom));
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(255,255,255,0.45) 0%, transparent 42%),
+      radial-gradient(circle at 88% 92%, rgba(212,90,45,0.08) 0%, transparent 38%);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(99,181,127,0.09) 0%, transparent 42%),
+        radial-gradient(circle at 88% 92%, rgba(240,132,91,0.08) 0%, transparent 38%);
+    }
+  }
+
+  .app {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: Jua, Pretendard, "Noto Sans KR", sans-serif;
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .brand span {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .player-switch {
+    display: inline-flex;
+    background: var(--bg-deep);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 4px;
+    border: 1px solid var(--line);
+  }
+
+  .player-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: Jua, Pretendard, "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    padding: 10px 18px;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .player-btn:active { transform: scale(0.96); }
+
+  .player-btn.active {
+    background: var(--surface);
+    color: var(--accent-strong);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+
+  .shelf-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 680px) {
+    .shelf-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .book-hero {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .book-card {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .book-card:active {
+    transform: scale(0.985);
+  }
+
+  @media (min-width: 680px) {
+    .book-card {
+      grid-template-columns: 148px minmax(0, 1fr);
+      gap: 22px;
+      padding: 24px;
+    }
+  }
+
+  .book-cover {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    background: var(--surface-2);
+  }
+
+  .book-meta h2 {
+    margin: 0 0 6px;
+    font-family: Jua, Pretendard, "Noto Sans KR", sans-serif;
+    font-size: 26px;
+    font-weight: 400;
+  }
+
+  .book-sub {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+  }
+
+  .pill.done {
+    background: var(--stamp-bg);
+    color: var(--stamp);
+    border-color: rgba(212, 90, 45, 0.35);
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    appearance: none;
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    font-family: Jua, Pretendard, "Noto Sans KR", sans-serif;
+    font-size: 18px;
+    padding: 13px 22px;
+    min-height: 48px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .cta-btn:active { transform: scale(0.97); }
+  .cta-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .cta-btn.secondary {
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+
+  .next-slot {
+    border-style: dashed;
+    background: transparent;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 112px;
+    color: var(--ink-soft);
+    gap: 6px;
+    padding: 20px;
+  }
+
+  .next-slot strong {
+    font-family: Jua, Pretendard, "Noto Sans KR", sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .back-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 10px 14px;
+    min-height: 44px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .progress-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+
+  .progress-bar {
+    height: 10px;
+    background: var(--bg-deep);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .q-kind {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-strong);
+    background: var(--ok-bg);
+    padding: 5px 11px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    margin: 0 0 18px;
+    font-size: 21px;
+    line-height: 1.48;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .ox-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .ox-btn {
+    appearance: none;
+    border: 2px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 18px;
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    font-family: Jua, Pretendard, "Noto Sans KR", sans-serif;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .ox-btn .symbol { font-size: 46px; line-height: 1; }
+  .ox-btn .word { font-size: 15px; color: var(--ink-soft); }
+  .ox-btn:active { transform: scale(0.97); }
+  .ox-btn.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .ox-btn.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+
+  .choice-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    appearance: none;
+    border: 2px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 16px;
+    padding: 14px 16px;
+    min-height: 54px;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .choice-btn:active { transform: scale(0.99); }
+  .choice-btn .num {
+    flex: 0 0 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Jua, Pretendard, "Noto Sans KR", sans-serif;
+    font-size: 15px;
+  }
+
+  .choice-btn.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .choice-btn.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+
+  .short-hint {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin: 0 0 10px;
+    font-weight: 600;
+  }
+
+  .short-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .short-input {
+    flex: 1 1 200px;
+    min-height: 52px;
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 0 16px;
+    outline: none;
+  }
+
+  .short-input:focus {
+    border-color: var(--accent);
+  }
+
+  .feedback {
+    margin-top: 16px;
+    border-radius: 16px;
+    padding: 14px 16px;
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  .feedback.ok {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid rgba(38, 118, 71, 0.25);
+  }
+
+  .feedback.bad {
+    background: var(--bad-bg);
+    color: var(--bad);
+    border: 1px solid rgba(184, 59, 50, 0.25);
+  }
+
+  .feedback strong {
+    display: block;
+    font-family: Jua, Pretendard, "Noto Sans KR", sans-serif;
+    font-size: 19px;
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+
+  .feedback p {
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .next-row {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .result-box {
+    text-align: center;
+    padding: 28px 20px;
+  }
+
+  .stamp {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 132px;
+    height: 132px;
+    border-radius: 999px;
+    border: 5px solid var(--stamp);
+    color: var(--stamp);
+    background: var(--stamp-bg);
+    transform: rotate(-8deg);
+    margin: 0 auto 18px;
+    box-shadow: inset 0 0 0 3px rgba(212, 90, 45, 0.18);
+  }
+
+  .stamp .big {
+    font-family: Jua, Pretendard, "Noto Sans KR", sans-serif;
+    font-size: 38px;
+    line-height: 1;
+  }
+
+  .stamp .small {
+    font-size: 14px;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+
+  .result-box h2 {
+    margin: 0 0 8px;
+    font-family: Jua, Pretendard, "Noto Sans KR", sans-serif;
+    font-size: 28px;
+    font-weight: 400;
+  }
+
+  .result-box p {
+    margin: 0 0 20px;
+    color: var(--ink-soft);
+    font-size: 16px;
+  }
+
+  .review-list {
+    text-align: left;
+    display: grid;
+    gap: 10px;
+    margin: 0 0 22px;
+  }
+
+  .review-item {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .review-item .head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .review-item .tag-ok { color: var(--ok); }
+  .review-item .tag-bad { color: var(--bad); }
+
+  .result-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>쌍둥이 독후 퀴즈</h1>
+      <span>겨울방학 책 읽기</span>
+    </div>
+    <div class="player-switch" role="group" aria-label="푸는 사람 선택">
+      <button type="button" class="player-btn" data-player="daughter">딸</button>
+      <button type="button" class="player-btn" data-player="son">아들</button>
+    </div>
+  </header>
+
+  <main id="view-shelf"></main>
+  <main id="view-quiz" class="hidden"></main>
+  <main id="view-result" class="hidden"></main>
+</div>
+
+<script>
+const PLAYERS = {
+  daughter: "딸",
+  son: "아들"
+};
+
+const BOOKS = [
+  {
+    id: "jeonwoochi",
+    title: "전우치전",
+    series: "온고지신 우리고전문학 16",
+    author: "봉현주 엮음 · 한선금 그림 · 한국톨스토이",
+    cover: "jeonwoochi.jpg",
+    questions: [
+      {
+        type: "ox",
+        label: "O / X 문제",
+        q: "전우치는 여우(구미호)의 입속에 있던 구슬을 먹고 도술을 익혔다.",
+        answer: true,
+        explain: "맞아. 여우 구슬을 삼키고 도술 책을 얻으면서 신기한 도술을 부릴 수 있게 되었어."
+      },
+      {
+        type: "choice",
+        label: "객관식",
+        q: "전우치가 굶주린 백성들을 돕기 위해 선관으로 변신해 임금님께 바치라고 한 것은 무엇일까?",
+        options: ["은그릇", "황금 들보", "비단 옷", "백마"],
+        answer: 1,
+        explain: "전우치는 하늘나라 선관인 척 임금님께 ‘황금 들보’를 만들어 바치라고 했어."
+      },
+      {
+        type: "ox",
+        label: "O / X 문제",
+        q: "전우치는 황금 들보를 팔아 번 돈을 혼자 몰래 쓰고 숨어 살았다.",
+        answer: false,
+        explain: "아니야. 그 돈으로 곡식을 사서 가난하고 굶주린 백성들에게 나누어 주었어."
+      },
+      {
+        type: "choice",
+        label: "객관식",
+        q: "도술만 믿고 자만하던 전우치를 이기고 참된 스승이 되어 준 사람은 누구일까?",
+        options: ["화담 서경덕", "홍길동", "이순신", "정약용"],
+        answer: 0,
+        explain: "화담 서경덕(서화담)과의 도술 겨루기에서 진 뒤 잘못을 깨닫고 함께 산으로 들어가 도를 닦았어."
+      },
+      {
+        type: "short",
+        label: "단답형",
+        q: "도를 닦아 사람을 변신시키거나 그림 속으로 들어가는 등 전우치가 부리는 신기한 술법을 두 글자로 무엇이라고 할까?",
+        hint: "힌트: 두 글자 (ㄷㅅ)",
+        answers: ["도술"],
+        displayAnswer: "도술",
+        explain: "여러 가지 조화를 부리는 신기한 술법을 ‘도술’이라고 해."
+      },
+      {
+        type: "short",
+        label: "단답형",
+        q: "전우치가 황금 들보를 판 돈으로 곡식을 사서 나누어 준 사람들은 누구일까?",
+        hint: "힌트: 두 글자 (ㅂㅅ)",
+        answers: ["백성", "백성들", "가난한백성", "굶주린백성", "가난한백성들"],
+        displayAnswer: "백성",
+        explain: "전우치는 가난하고 굶주린 백성들을 돕기 위해 자신의 재주를 썼어."
+      }
+    ]
+  }
+];
+
+let currentPlayer = sessionStorage.getItem("rq_player") || "daughter";
+let currentBook = null;
+let qIndex = 0;
+let answers = [];
+let locked = false;
+
+function scoreKey(player, bookId) {
+  return `rq_score_${player}_${bookId}`;
+}
+
+function getSavedScore(player, bookId) {
+  try {
+    const raw = localStorage.getItem(scoreKey(player, bookId));
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveScore(player, bookId, score, total) {
+  try {
+    const prev = getSavedScore(player, bookId);
+    const best = prev ? Math.max(prev.best, score) : score;
+    const payload = {
+      last: score,
+      best,
+      total,
+      doneAt: new Date().toISOString().slice(0, 10)
+    };
+    localStorage.setItem(scoreKey(player, bookId), JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function norm(str) {
+  return String(str || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "")
+    .replace(/[.,!?'"`·]/g, "");
+}
+
+function setPlayerUI() {
+  document.querySelectorAll(".player-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.player === currentPlayer);
+  });
+}
+
+function showView(id) {
+  ["view-shelf", "view-quiz", "view-result"].forEach(v => {
+    document.getElementById(v).classList.toggle("hidden", v !== id);
+  });
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function renderShelf() {
+  setPlayerUI();
+  const root = document.getElementById("view-shelf");
+  const booksHtml = BOOKS.map(book => {
+    const dScore = getSavedScore("daughter", book.id);
+    const sScore = getSavedScore("son", book.id);
+    const myScore = getSavedScore(currentPlayer, book.id);
+    const btnText = myScore ? "다시 풀기" : `${PLAYERS[currentPlayer]} 퀴즈 시작`;
+
+    return `
+      <div class="card book-card book-hero" data-start="${book.id}" role="button" tabindex="0" aria-label="${book.title} 퀴즈 시작">
+        <img class="book-cover" src="${book.cover}" alt="${book.title} 표지">
+        <div class="book-meta">
+          <h2>${book.title}</h2>
+          <p class="book-sub">${book.series}<br>${book.author}<br>${book.questions.length}문제 · O/X · 객관식 · 단답형</p>
+          <div class="status-row">
+            <span class="pill ${dScore ? "done" : ""}">딸 ${dScore ? `${dScore.best}/${dScore.total}점` : "아직 전"}</span>
+            <span class="pill ${sScore ? "done" : ""}">아들 ${sScore ? `${sScore.best}/${sScore.total}점` : "아직 전"}</span>
+          </div>
+          <button type="button" class="cta-btn" data-start="${book.id}">${btnText}</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  root.innerHTML = `
+    <div class="shelf-grid">
+      ${booksHtml}
+      <div class="card next-slot">
+        <strong>다음 책 자리</strong>
+        <span>책 표지 사진을 보내면 여기에 바로 추가할 수 있어요.</span>
+      </div>
+    </div>
+  `;
+
+  root.querySelectorAll("[data-start]").forEach(el => {
+    el.addEventListener("click", ev => {
+      ev.stopPropagation();
+      startQuiz(el.dataset.start);
+    });
+    el.addEventListener("keydown", ev => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        startQuiz(el.dataset.start);
+      }
+    });
+  });
+
+  showView("view-shelf");
+}
+
+function startQuiz(bookId) {
+  currentBook = BOOKS.find(b => b.id === bookId);
+  if (!currentBook) return;
+  qIndex = 0;
+  answers = [];
+  locked = false;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const root = document.getElementById("view-quiz");
+  const total = currentBook.questions.length;
+  const item = currentBook.questions[qIndex];
+  const pct = Math.round(((qIndex + 1) / total) * 100);
+
+  let bodyHtml = "";
+  if (item.type === "ox") {
+    bodyHtml = `
+      <div class="ox-grid">
+        <button type="button" class="ox-btn" data-ox="true">
+          <span class="symbol">O</span>
+          <span class="word">맞다</span>
+        </button>
+        <button type="button" class="ox-btn" data-ox="false">
+          <span class="symbol">X</span>
+          <span class="word">아니다</span>
+        </button>
+      </div>
+    `;
+  } else if (item.type === "choice") {
+    bodyHtml = `
+      <div class="choice-list">
+        ${item.options.map((opt, idx) => `
+          <button type="button" class="choice-btn" data-choice="${idx}">
+            <span class="num">${idx + 1}</span>
+            <span>${opt}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+  } else {
+    bodyHtml = `
+      <p class="short-hint">${item.hint || ""}</p>
+      <form class="short-form" id="short-form">
+        <input class="short-input" id="short-input" type="text" placeholder="정답을 써 보세요" autocomplete="off">
+        <button type="submit" class="cta-btn">확인</button>
+      </form>
+    `;
+  }
+
+  root.innerHTML = `
+    <div class="quiz-header">
+      <button type="button" class="back-btn" id="btn-back">책장</button>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>${PLAYERS[currentPlayer]} · ${currentBook.title}</span>
+          <span>${qIndex + 1} / ${total}</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="q-kind">${item.label}</span>
+      <h2 class="q-text">${item.q}</h2>
+      ${bodyHtml}
+      <div id="feedback-area"></div>
+    </div>
+  `;
+
+  document.getElementById("btn-back").addEventListener("click", renderShelf);
+
+  if (item.type === "ox") {
+    root.querySelectorAll("[data-ox]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (locked) return;
+        const val = btn.dataset.ox === "true";
+        const ok = val === item.answer;
+        locked = true;
+        btn.classList.add(ok ? "correct" : "wrong");
+        if (!ok) {
+          root.querySelector(`[data-ox="${item.answer}"]`).classList.add("correct");
+        }
+        recordAndShowFeedback(ok, val ? "O" : "X", item.answer ? "O" : "X", item.explain);
+      });
+    });
+  } else if (item.type === "choice") {
+    root.querySelectorAll("[data-choice]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (locked) return;
+        const idx = Number(btn.dataset.choice);
+        const ok = idx === item.answer;
+        locked = true;
+        btn.classList.add(ok ? "correct" : "wrong");
+        if (!ok) {
+          root.querySelector(`[data-choice="${item.answer}"]`).classList.add("correct");
+        }
+        recordAndShowFeedback(ok, item.options[idx], item.options[item.answer], item.explain);
+      });
+    });
+  } else {
+    const form = document.getElementById("short-form");
+    const input = document.getElementById("short-input");
+    form.addEventListener("submit", ev => {
+      ev.preventDefault();
+      if (locked) return;
+      const raw = input.value.trim();
+      if (!raw) {
+        input.focus();
+        return;
+      }
+      const userN = norm(raw);
+      const ok = item.answers.some(a => norm(a) === userN);
+      locked = true;
+      input.disabled = true;
+      recordAndShowFeedback(ok, raw, item.displayAnswer, item.explain);
+    });
+  }
+
+  showView("view-quiz");
+}
+
+function recordAndShowFeedback(ok, userVal, rightVal, explain) {
+  answers.push({
+    q: currentBook.questions[qIndex].q,
+    ok,
+    userVal,
+    rightVal
+  });
+  const isLast = qIndex === currentBook.questions.length - 1;
+  const area = document.getElementById("feedback-area");
+  area.innerHTML = `
+    <div class="feedback ${ok ? "ok" : "bad"}">
+      <strong>${ok ? "정답이야" : `아쉽지만 정답은 ‘${rightVal}’`}</strong>
+      <p>${explain}</p>
+    </div>
+    <div class="next-row">
+      <button type="button" class="cta-btn" id="btn-next">${isLast ? "점수 보기" : "다음 문제"}</button>
+    </div>
+  `;
+  document.getElementById("btn-next").addEventListener("click", () => {
+    if (isLast) {
+      finishQuiz();
+    } else {
+      qIndex += 1;
+      locked = false;
+      renderQuestion();
+    }
+  });
+}
+
+function finishQuiz() {
+  const total = currentBook.questions.length;
+  const score = answers.filter(a => a.ok).length;
+  saveScore(currentPlayer, currentBook.id, score, total);
+
+  let msg = "한 번 더 읽어 보고 다시 도전해 볼까?";
+  if (score === total) msg = "완벽해. 책을 아주 꼼꼼히 읽었구나.";
+  else if (score >= total - 1) msg = "아주 잘했어. 거의 다 맞혔네.";
+  else if (score >= Math.ceil(total / 2)) msg = "잘 읽었어. 틀린 부분만 한 번 확인해 보자.";
+
+  const root = document.getElementById("view-result");
+  root.innerHTML = `
+    <div class="card result-box">
+      <div class="stamp">
+        <span class="big">${score}/${total}</span>
+        <span class="small">${PLAYERS[currentPlayer]} 완료</span>
+      </div>
+      <h2>${currentBook.title} 독후 퀴즈 끝</h2>
+      <p>${msg}</p>
+      <div class="review-list">
+        ${answers.map((a, i) => `
+          <div class="review-item">
+            <div class="head">
+              <span>${i + 1}번</span>
+              <span class="${a.ok ? "tag-ok" : "tag-bad"}">${a.ok ? "정답" : "오답"}</span>
+            </div>
+            <div>${a.q}</div>
+            <div style="margin-top:4px; color:var(--ink-soft);">내 답: ${a.userVal}${a.ok ? "" : ` · 정답: ${a.rightVal}`}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="result-actions">
+        <button type="button" class="cta-btn secondary" id="btn-shelf">책장으로</button>
+        <button type="button" class="cta-btn" id="btn-retry">다시 풀기</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-shelf").addEventListener("click", renderShelf);
+  document.getElementById("btn-retry").addEventListener("click", () => startQuiz(currentBook.id));
+  showView("view-result");
+}
+
+document.querySelectorAll(".player-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentPlayer = btn.dataset.player;
+    sessionStorage.setItem("rq_player", currentPlayer);
+    renderShelf();
+  });
+});
+
+renderShelf();
+</script>
+</body>
+</html>
